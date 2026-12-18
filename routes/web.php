@@ -11,6 +11,7 @@ use App\Http\Controllers\Dokter\JadwalPeriksaController;
 use App\Http\Controllers\Dokter\PeriksaPasienController;
 use App\Http\Controllers\Dokter\RiwayatPasienController;
 use App\Http\Controllers\Pasien\PoliController;
+use App\Http\Controllers\ProfileController;
 
 
 
@@ -43,6 +44,16 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
         return view('admin.dashboard');
     })->name('admin.dashboard');
 
+    // Route Export (letakkan di atas Route::resource)
+    Route::get('dokter/export/excel', [DokterController::class, 'exportExcel'])->name('dokter.export.excel');
+    Route::get('dokter/export/pdf', [DokterController::class, 'exportPdf'])->name('dokter.export.pdf');
+
+    Route::get('pasien/export/excel', [PasienController::class, 'exportExcel'])->name('pasien.export.excel');
+    Route::get('pasien/export/pdf', [PasienController::class, 'exportPdf'])->name('pasien.export.pdf');
+
+    Route::get('obat/export/excel', [ObatController::class, 'exportExcel'])->name('obat.export.excel');
+    Route::get('obat/export/pdf', [ObatController::class, 'exportPdf'])->name('obat.export.pdf');
+
     Route::resource('polis', AdminPoliController::class);
     Route::resource('dokter', DokterController::class);
     Route::resource('pasien', PasienController::class);
@@ -62,4 +73,22 @@ Route::middleware(['auth', 'role:dokter'])->prefix('dokter')->group(function () 
 
     Route::get('/riwayat-pasien', [RiwayatPasienController::class, 'index'])->name('riwayat-pasien.index');
     Route::get('/riwayat-pasien/{id}', [RiwayatPasienController::class, 'show'])->name('riwayat-pasien.show');
+});
+
+Route::middleware(['auth', 'role:pasien'])->prefix('pasien')->group(function () {
+    Route::get('/dashboard', function () {
+        return view('pasien.dashboard');
+    })->name('pasien.dashboard');
+
+    Route::get('/daftar', [PoliController::class, 'get'])->name('pasien.daftar');
+    Route::post('/daftar', [PoliController::class, 'submit'])->name('pasien.daftar.submit');
+
+    // Tambahkan 2 route ini:
+    Route::get('/riwayat', [PoliController::class, 'riwayat'])->name('pasien.riwayat');
+    Route::get('/riwayat/{id}', [PoliController::class, 'detailRiwayat'])->name('pasien.riwayat.detail');
+});
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
 });

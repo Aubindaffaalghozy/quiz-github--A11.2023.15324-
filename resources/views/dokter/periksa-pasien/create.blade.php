@@ -16,6 +16,12 @@
     <div class="card bg-base-100 shadow-sm rounded-2xl border border-slate-200">
         <div class="card-body p-8">
 
+        @if (session('error'))
+            <div class="alert alert-error mb-4">
+                <span>{{ session('error') }}</span>
+            </div>
+        @endif
+
             <form action="{{ route('periksa-pasien.store') }}" method="POST">
                 @csrf
                 <input type="hidden" name="id_daftar_poli" value="{{ $id }}">
@@ -30,8 +36,9 @@
                         @foreach ($obats as $obat)
                             <option value="{{ $obat->id }}"
                                 data-nama="{{ $obat->nama_obat }}"
-                                data-harga="{{ $obat->harga }}">
-                                {{ $obat->nama_obat }} - Rp{{ number_format($obat->harga) }}
+                                data-harga="{{ $obat->harga }}"
+                                {{ $obat->stok <= 0 ? 'disabled' : '' }}>
+                                {{ $obat->nama_obat }} - Rp{{ number_format($obat->harga) }} (Stok: {{ $obat->stok }})
                             </option>
                         @endforeach
                     </select>

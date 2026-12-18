@@ -9,6 +9,7 @@ use App\Models\Obat;
 use App\Models\Periksa;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class PeriksaPasienController extends Controller
 {
@@ -32,30 +33,48 @@ class PeriksaPasienController extends Controller
         return view('dokter.periksa-pasien.create', compact('obats', 'id'));
     }
 
-    public function store(Request $request)
+        public function store(Request $request)
     {
         $request->validate([
+            'id_daftar_poli' => 'required|exists:daftar_poli,id',
             'obat_json' => 'required',
             'catatan' => 'nullable|string',
-            'biaya_periksa' => 'required|integer',
+            'biaya_periksa' => 'required|integer|min:0',
         ]);
 
         $obatIds = json_decode($request->obat_json, true);
 
-        $periksa = Periksa::create([
-            'id_daftar_poli' => $request->id_daftar_poli,
-            'tgl_periksa' => now(),
-            'catatan' => $request->catatan,
-            'biaya_periksa' => $request->biaya_periksa + 150000,
-        ]);
-
-        if (is_array($obatIds)) {
-            foreach ($obatIds as $idObat) {
-                DetailPeriksa::create([
-                    'id_periksa' => $periksa->id,
-                    'id_obat' => $idObat,
+        try {
+            DB::transaction(function () use ($request, $obatIds) {
+                $periksa = Periksa::create([
+                    'id_daftar_poli' => $request->id_daftar_poli,
+                    'tgl_periksa' => now(),
+                    'catatan' => $request->catatan,
+                    'biaya_periksa' => $request->biaya_periksa + 150000,
                 ]);
-            }
+
+                if (is_array($obatIds)) {
+                    foreach ($obatIds as $idObat) {
+                        $obat = Obat::lockForUpdate()->findOrFail($idObat);
+
+                        if ($obat->stok < 1) {
+                            throw new \Exception("Stok obat {$obat->nama_obat} habis.");
+                        }
+
+                        $obat->decrement('stok', 1);
+
+                        DetailPeriksa::create([
+                            'id_periksa' => $periksa->id,
+                            'id_obat' => $idObat,
+                        ]);
+                    }
+                }
+            });
+        } catch (\Exception $e) {
+            return redirect()
+                ->back()
+                ->withInput()
+                ->with('error', $e->getMessage());
         }
 
         return redirect()

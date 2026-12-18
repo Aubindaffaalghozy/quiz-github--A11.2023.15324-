@@ -10,17 +10,17 @@
                     Poliklinik
                 </div>
 
-                @if(request()->is('admin*'))
+                @if(auth()->check() && auth()->user()->role === 'admin')
                 <span
                     class="text-[10px] font-bold uppercase tracking-wider bg-indigo-400/20 text-indigo-300 border border-indigo-400/30 px-2 py-0.5 rounded-md">
                     Admin
                 </span>
-                @elseif(request()->is('dokter*'))
+                @elseif(auth()->check() && auth()->user()->role === 'dokter')
                 <span
                     class="text-[10px] font-bold uppercase tracking-wider bg-purple-400/20 text-purple-300 border border-purple-400/30 px-2 py-0.5 rounded-md">
                     Dokter
                 </span>
-                @elseif(request()->is('pasien*'))
+                @elseif(auth()->check() && auth()->user()->role === 'pasien')
                 <span
                     class="text-[10px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-md">
                     Pasien
@@ -42,7 +42,7 @@
 
 
         {{-- ================= ADMIN ================= --}}
-        @if(request()->is('admin*'))
+        @if(auth()->check() && auth()->user()->role === 'admin')
 
         <p class="text-xs font-bold uppercase tracking-widest text-indigo-400 px-3 mb-3">
             Menu Admin
@@ -79,12 +79,25 @@
                 <i class="fas fa-pills w-4 text-center"></i>
                 Manajemen Obat
             </a>
+
+            @auth
+                <p class="text-xs font-bold uppercase tracking-widest text-indigo-400 px-3 mb-3 mt-6">
+                    Akun
+                </p>
+                <div class="space-y-1">
+                    <a href="{{ route('profile.index') }}"
+                        class="{{ $baseLink }} {{ request()->routeIs('profile.*') ? $active : $inactive }}">
+                        <i class="fas fa-user-gear w-4 text-center"></i>
+                        Profile
+                    </a>
+                </div>
+            @endauth
         </div>
         @endif
 
 
         {{-- ================= PASIEN ================= --}}
-        @if(request()->is('pasien*'))
+        @if(auth()->check() && auth()->user()->role === 'pasien')
 
         <p class="text-xs uppercase tracking-widest text-indigo-400 px-3 mb-3 mt-6">
             Menu Pasien
@@ -92,16 +105,35 @@
 
         <div class="space-y-1">
             <a href="{{ route('pasien.daftar') }}"
-                class="{{ ($baseLink ?? '') . (request()->routeIs('pasien.daftar') ? $active : $inactive) }}">
+                class="{{ $baseLink }} {{ request()->routeIs('pasien.daftar') ? $active : $inactive }}">
                 <i class="fas fa-house-medical w-4 text-center"></i>
                 Pendaftaran Periksa
             </a>
+
+            <a href="{{ route('pasien.riwayat') }}"
+                class="{{ $baseLink }} {{ request()->routeIs('pasien.riwayat*') ? $active : $inactive }}">
+                <i class="fas fa-clock-rotate-left w-4 text-center"></i>
+                Riwayat Pendaftaran
+            </a>
+
+            @auth
+                <p class="text-xs font-bold uppercase tracking-widest text-indigo-400 px-3 mb-3 mt-6">
+                    Akun
+                </p>
+                <div class="space-y-1">
+                    <a href="{{ route('profile.index') }}"
+                        class="{{ $baseLink }} {{ request()->routeIs('profile.*') ? $active : $inactive }}">
+                        <i class="fas fa-user-gear w-4 text-center"></i>
+                        Profile
+                    </a>
+                </div>
+            @endauth
         </div>
         @endif
 
 
         {{-- ================= DOKTER ================= --}}
-        @if(request()->is('dokter*'))
+        @if(auth()->check() && auth()->user()->role === 'dokter')
 
         <p class="text-xs uppercase tracking-widest text-indigo-400 px-3 mb-3 mt-6">
             Menu Dokter
@@ -130,6 +162,18 @@
                 Riwayat Pasien
             </a>
 
+            @auth
+                <p class="text-xs font-bold uppercase tracking-widest text-indigo-400 px-3 mb-3 mt-6">
+                    Akun
+                </p>
+                <div class="space-y-1">
+                    <a href="{{ route('profile.index') }}"
+                        class="{{ $baseLink }} {{ request()->routeIs('profile.*') ? $active : $inactive }}">
+                        <i class="fas fa-user-gear w-4 text-center"></i>
+                        Profile
+                    </a>
+                </div>
+            @endauth
         </div>
         @endif
 

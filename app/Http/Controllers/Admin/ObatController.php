@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Obat;
 use Illuminate\Http\Request;
+use App\Exports\ObatExport;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ObatController extends Controller
 {
@@ -24,13 +27,15 @@ class ObatController extends Controller
         $request->validate([
             'nama_obat' => 'required|string',
             'kemasan' => 'required|string',
+            'stok' => 'required|integer',
             'harga' => 'required|integer',
         ]);
 
         Obat::create([
             'nama_obat' => $request->nama_obat,
             'kemasan' => $request->kemasan,
-            'harga' => $request->harga
+            'stok' => $request->stok,
+            'harga' => $request->harga,
         ]);
 
         return redirect()
@@ -51,6 +56,7 @@ class ObatController extends Controller
         $request->validate([
             'nama_obat' => 'required|string',
             'kemasan' => 'nullable|string',
+            'stok' => 'required|integer',
             'harga' => 'required|integer',
         ]);
 
@@ -58,7 +64,8 @@ class ObatController extends Controller
         $obat->update([
             'nama_obat' => $request->nama_obat,
             'kemasan' => $request->kemasan,
-            'harga' => $request->harga
+            'stok' => $request->stok,
+            'harga' => $request->harga,
         ]);
 
         return redirect()
@@ -76,5 +83,17 @@ class ObatController extends Controller
             ->route('obat.index')
             ->with('message', 'Data Obat berhasil di Hapus')
             ->with('type', 'success');
+    }
+
+    public function exportExcel()
+    {
+        return Excel::download(new ObatExport, 'data-obat.xlsx');
+    }
+
+    public function exportPdf()
+    {
+        $obats = Obat::all();
+        $pdf = Pdf::loadView('admin.obat.pdf', compact('obats'));
+        return $pdf->download('data-obat.pdf');
     }
 }
