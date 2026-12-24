@@ -22,11 +22,7 @@
             @if ($errors->any())
             <div class="alert alert-error mb-5 rounded-xl text-[0.83rem]">
                 <i class="fas fa-circle-xmark"></i>
-                <div>
-                    @foreach ($errors->all() as $error)
-                        <div>{{ $error }}</div>
-                    @endforeach
-                </div>
+                <span>{{ $errors->first() }}</span>
             </div>
             @endif
 
@@ -48,7 +44,7 @@
                         <i class="fas fa-envelope text-slate-400 text-[0.82rem]"></i>
 
                         <input type="email" name="email" value="{{ old('email') }}" placeholder="Masukkan email..."
-                            class="grow bg-transparent text-slate-800 text-[0.88rem] @error('email') input-error @enderror" required>
+                            class="grow bg-transparent text-slate-800 text-[0.88rem]" required>
                     </label>
 
                 </div>
@@ -67,7 +63,7 @@
                         <i class="fas fa-lock text-slate-400 text-[0.82rem]"></i>
 
                         <input type="password" name="password" id="password_login" placeholder="Masukkan password..."
-                            class="grow bg-transparent text-slate-800 text-[0.88rem] @error('password') input-error @enderror" required>
+                            class="grow bg-transparent text-slate-800 text-[0.88rem]" required>
 
                         <i class="fas fa-eye text-slate-400 text-[0.82rem] cursor-pointer" id="toggle_login"
                             onclick="togglePassword('password_login', 'toggle_login')"></i>
