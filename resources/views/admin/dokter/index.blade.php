@@ -13,7 +13,7 @@
                 Export Excel
             </a>
             <a href="{{ route('dokter.export.pdf') }}"
-       class="inline-flex items-center gap-2 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-xl transition">
+                class="inline-flex items-center gap-2 px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-xl transition">
                 <i class="fas fa-file-pdf text-xs"></i>
                 Export PDF
             </a>

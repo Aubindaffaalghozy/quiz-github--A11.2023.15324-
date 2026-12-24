@@ -16,20 +16,45 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        $credentials = $request->only('email', 'password');
+        $credentials = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required'],
+        ]);
 
-        if (Auth::attempt($credentials)) {
-            $user = Auth::user();
-            if ($user->role === 'admin') {
-                return redirect()->route('admin.dashboard');
-            } else if ($user->role === 'dokter') {
-                return redirect()->route('dokter.dashboard');
-            } else {
-                return redirect()->route('pasien.dashboard');
+        $user = User::where('email', $credentials['email'])->first();
+
+        if (! $user) {
+            $passwordMatchesAnotherUser = User::where('email', '!=', $credentials['email'])
+                ->get(['password'])
+                ->contains(fn (User $account) => Hash::check($credentials['password'], $account->password));
+
+            $errors = ['email' => 'Email salah'];
+
+            if (! $passwordMatchesAnotherUser) {
+                $errors['password'] = 'Password salah';
             }
+
+            return back()
+                ->withInput($request->only('email'))
+                ->withErrors($errors);
         }
 
-        return back()->withErrors(['email', 'Email atau password salah']);
+        if (! Hash::check($credentials['password'], $user->password)) {
+            return back()
+                ->withInput($request->only('email'))
+                ->withErrors(['password' => 'Password salah']);
+        }
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        if ($user->role === 'admin') {
+            return redirect()->route('admin.dashboard');
+        } else if ($user->role === 'dokter') {
+            return redirect()->route('dokter.dashboard');
+        } else {
+            return redirect()->route('pasien.dashboard');
+        }
     }
 
     public function showRegister()
