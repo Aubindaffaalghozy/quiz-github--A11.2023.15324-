@@ -100,13 +100,39 @@
             </div>
         </div>
 
+        @php
+            $totalObat = $periksa->detailPeriksas->sum(
+                fn ($detail) => (int) ($detail->obat->harga ?? 0)
+            );
+
+            $jasaDokter = 150000;
+            $totalBiaya = $totalObat + $jasaDokter;
+        @endphp
+
         {{-- Total Biaya --}}
         <div class="card bg-base-100 shadow-sm rounded-2xl border border-slate-200">
-            <div class="card-body px-6 py-5 flex items-center justify-between">
-                <span class="font-bold text-slate-700">Total Biaya Periksa</span>
-                <span class="text-2xl font-bold text-[#2d4499]">
-                    Rp {{ number_format($periksa->biaya_periksa, 0, ',', '.') }}
-                </span>
+            <div class="card-body px-6 py-5">                
+                    <div class="flex justify-between gap-4">
+                        <span class="text-slate-500">Total harga obat</span>
+                        <span class="font-semibold text-slate-700">
+                            Rp {{ number_format($totalObat, 0, ',', '.') }}
+                        </span>
+                    </div>
+                    <div class="flex justify-between gap-4">
+                        <span class="text-slate-500">Jasa dokter</span>
+                        <span class="font-semibold text-slate-700">
+                            Rp {{ number_format($jasaDokter, 0, ',', '.') }}
+                        </span>
+                    </div>
+                    <div class="mt-4 border-t border-slate-200 pt-4 space-y-2 text-sm">
+
+                    <div class="flex items-center justify-between gap-4">
+                        <span class="font-bold text-slate-700">Total Biaya Periksa</span>
+                        <span class="text-2xl font-bold text-[#2d4499] whitespace-nowrap">
+                            Rp {{ number_format($totalBiaya, 0, ',', '.') }}
+                        </span>
+                    </div>
+                </div>
             </div>
         </div>
 

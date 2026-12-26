@@ -39,7 +39,7 @@
                         <tr class="hover:bg-slate-50 transition">
 
                             <td class="px-6 py-4 text-slate-500">
-                                {{ $loop->iteration }}
+                                {{ $daftarPasien->count() - $loop->index }}
                             </td>
 
                             <td class="px-6 py-4 font-semibold text-slate-800">
